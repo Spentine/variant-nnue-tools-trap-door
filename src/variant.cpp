@@ -1985,6 +1985,12 @@ Variant* Variant::conclude() {
         ranks |= rank_bb(r);
     boardBB &= ranks;
 
+    // Outer ring of the board, removed when the board shrinks.
+    shrinkRing = 0;
+    if (shrinkPly > 0)
+        shrinkRing = boardBB
+                   & (file_bb(FILE_A) | file_bb(maxFile) | rank_bb(RANK_1) | rank_bb(maxRank));
+
     // Determine optimizations
     bool restrictedMobility = false;
     for (PieceSet ps = pieceTypes; !restrictedMobility && ps;)

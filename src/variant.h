@@ -108,6 +108,8 @@ struct Variant {
   WallingRule wallingRule = NO_WALLING;
   Bitboard wallingRegion[COLOR_NB] = {AllSquares, AllSquares};
   bool wallOrMove = false;
+  int shrinkPly = 0;
+  Bitboard shrinkRing = 0;
   bool seirawanGating = false;
   bool cambodianMoves = false;
   Bitboard diagonalLines = 0;

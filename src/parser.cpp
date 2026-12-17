@@ -478,6 +478,7 @@ Variant* VariantParser<DoCheck>::parse(Variant* v) {
     parse_attribute("wallingRegion", v->wallingRegion[WHITE]);
     parse_attribute("wallingRegion", v->wallingRegion[BLACK]);
     parse_attribute("wallOrMove", v->wallOrMove);
+    parse_attribute("shrinkPly", v->shrinkPly);
     parse_attribute("seirawanGating", v->seirawanGating);
     parse_attribute("cambodianMoves", v->cambodianMoves);
     parse_attribute("diagonalLines", v->diagonalLines);
@@ -627,6 +628,14 @@ Variant* VariantParser<DoCheck>::parse(Variant* v) {
     // place a wall on the square decoded from the drop move.
     if (v->pieceDrops && v->wallingRule)
         errors.push_back("pieceDrops and any walling are incompatible.");
+
+    // Board shrink removes pieces without hand or promotion bookkeeping.
+    if (v->shrinkPly < 0)
+        errors.push_back("shrinkPly must not be negative.");
+    if (v->shrinkPly && (v->pieceDrops || v->capturesToHand))
+        errors.push_back("shrinkPly is incompatible with piece drops and captures to hand.");
+    if (v->shrinkPly && (v->maxFile < 2 || v->maxRank < 2))
+        errors.push_back("shrinkPly requires a board of at least 3x3 squares.");
 
     // Options incompatible with royal kings
     if (v->pieceTypes & KING)

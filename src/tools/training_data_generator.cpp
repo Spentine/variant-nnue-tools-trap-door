@@ -83,6 +83,7 @@ namespace Stockfish::Tools
             int write_maxply = 400;
 
             uint64_t save_every = std::numeric_limits<uint64_t>::max();
+            uint64_t progress_every = 50000;
 
             std::string output_file_name = "training_data";
 
@@ -109,6 +110,7 @@ namespace Stockfish::Tools
                 eval_limit = std::min(eval_limit, (int)mate_in(2));
 
                 save_every = std::max(save_every, REPORT_STATS_EVERY);
+                progress_every = std::max(progress_every, REPORT_DOT_EVERY);
 
                 num_threads = Options["Threads"];
 
@@ -244,9 +246,9 @@ namespace Stockfish::Tools
 
         sfen_writer.flush();
 
-        if (limit % REPORT_STATS_EVERY != 0)
+        if (limit % params.progress_every != 0)
         {
-            report(limit, draw_counter, limit % REPORT_STATS_EVERY);
+            report(limit, draw_counter, limit % params.progress_every);
         }
 
         std::cout << std::endl;
@@ -745,9 +747,9 @@ namespace Stockfish::Tools
             {
                 out << '.';
 
-                if (done % REPORT_STATS_EVERY == 0)
+                if (done % params.progress_every == 0)
                 {
-                    report(done, draws, REPORT_STATS_EVERY);
+                    report(done, draws, params.progress_every);
                 }
             }
         }
@@ -812,6 +814,8 @@ namespace Stockfish::Tools
                 is >> params.write_maxply;
             else if (token == "save_every")
                 is >> params.save_every;
+            else if (token == "progress_every")
+                is >> params.progress_every;
             else if (token == "book")
                 is >> params.book;
             else if (token == "random_file_name")
@@ -901,6 +905,7 @@ namespace Stockfish::Tools
             << "  - book                   = " << params.book << endl
             << "  - output_file_name       = " << params.output_file_name << endl
             << "  - save_every             = " << params.save_every << endl
+            << "  - progress_every         = " << params.progress_every << endl
             << "  - random_file_name       = " << random_file_name << endl
             << "  - keep_draws             = " << params.write_out_draw_game_in_training_data_generation << endl
             << "  - draw by low score      = " << params.detect_draw_by_consecutive_low_score << endl

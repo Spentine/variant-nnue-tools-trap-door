@@ -12,9 +12,9 @@ echo "perft testing started"
 
 cat << EOF > perft.exp
    set timeout 60
-   lassign \$argv var pos depth result chess960
+   lassign \$argv var pos depth result chess960 config
    if {\$chess960 eq ""} {set chess960 false}
-   spawn ./stockfish
+   if {\$config eq ""} {spawn ./stockfish} else {spawn ./stockfish load \$config}
    send "setoption name UCI_Chess960 value \$chess960\\n"
    send "setoption name UCI_Variant value \$var\\n"
    send "position \$pos\\ngo perft \$depth\\n"
@@ -38,6 +38,10 @@ if [[ $1 == "all" || $1 == "variant" ]]; then
   # small board
   expect perft.exp losalamos startpos 5 191846 > /dev/null
   expect perft.exp losalamos "fen 6/2P3/6/1K1k2/6/6 w - - 0 1" 6 187431 > /dev/null
+  # A promotion on the shrink ply must be reversible during search/perft.
+  expect perft.exp trapdoor "fen 8/8/4k3/8/3K4/8/4p3/8 b - - 0 12" 1 10 false variants.ini > /dev/null
+  # A shrink must discard en passant targets on newly walled squares.
+  expect perft.exp trapdoor "fen 8/p7/4k3/1P6/3K4/8/8/8 b - - 0 12" 2 62 false variants.ini > /dev/null
   # fairy
   expect perft.exp torpedo startpos 4 209719 > /dev/null
   expect perft.exp torpedo "fen rnbqkbnr/1ppppppp/8/6P1/p7/8/PPPPPP1P/RNBQKBNR w KQkq - 0 1" 4 232819 > /dev/null
